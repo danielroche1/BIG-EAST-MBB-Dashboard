@@ -363,7 +363,7 @@ async function applyStats(d,through){
     for(const {n,league,nc} of split)Object.assign(n,{league,nc})
     d.meta.split=through
   }
-  check(coverage===d.stats.length,'Verified '+coverage+'/'+d.stats.length+' team totals')
+  check(coverage===d.stats.length,'Verified '+coverage+'/'+d.stats.length+' team totals; '+Object.entries(d.meta.checks).filter(([k,v])=>k.endsWith(' stats')&&!v.ok).map(([k,v])=>k+': '+v.note).join('; '))
   return 'Matched '+coverage+' teams through '+through
 }
 // A complete second source keeps all five leagues on the same statistical basis.
@@ -372,9 +372,11 @@ const STAT_SERIES=['points-per-game','opponent-points-per-game','average-scoring
   'total-rebounds-per-game','assists-per-game','turnovers-per-game','assist--per--turnover-ratio',
   'opponent-turnovers-per-game','blocks-per-game','steals-per-game','opponent-total-rebounds-per-game']
 async function pageStats(field,today){
-  const page=await download('https://www.teamrankings.com/ncaa-basketball/stat/'+field)
+  const page=await download('https://www.teamrankings.com/ncaa-basketball/stat/'+field+'?date='+today)
   const selected=page.match(new RegExp('<option\\b[^>]*value="(\\d{4}-\\d\\d-\\d\\d)"[^>]*\\sselected\\b[^>]*>\\s*'+(YEAR-1)+'-'+YEAR,'i'))
-  check(selected?.[1]===today,'Waiting for '+today+' stats')
+  const custom=page.match(/<input\b[^>]*data-query-param-name="date"[^>]*value="(\d{1,2}\/\d{1,2}\/\d{4})"/i)
+  const displayed=custom?date(custom[1]):selected?.[1]
+  check(selected && displayed===today,'Requested '+today+' stats; publisher returned '+(displayed||'no date'))
   const out=new Map()
   for(const cols of asRows(page)){
     if(!rank(cols[0])||cols.length<4)continue
@@ -426,7 +428,7 @@ async function conferenceRecords(d){
       const league=record(row.stats.find(s=>s.name==='vs. Conf.')?.displayValue)
       const total=record(row.stats.find(s=>s.name==='overall')?.displayValue)
       const non=t?.nonD1??[0,0]
-      check(t&&league&&total&&total.every((v,k)=>v===t.overall[k]+non[k]&&league[k]<=t.overall[k]&&league[k]>=t.league[k]),'Records not aligned for '+row.team.location)
+      check(t&&league&&total&&total.every((v,k)=>v===t.overall[k]+non[k]&&league[k]<=t.overall[k]&&league[k]>=(t.league?.[k]||0)),'Records not aligned for '+row.team.location)
       updates.push({t,league,nc:t.overall.map((v,k)=>v-league[k])})
     }
   }
