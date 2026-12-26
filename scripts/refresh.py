@@ -27,7 +27,7 @@ ALIASES = {"connecticut":"uconn","st johns":"st johns","st john s":"st johns","s
 SESSION=requests.Session()
 SESSION.headers.update({"User-Agent":"BIG-EAST-MBB-Dashboard/1.0 independent academic analytics (public data sources)", "Accept":"application/json,text/html;q=0.9"})
 def norm(s):
- s=unicodedata.normalize("NFKD",str(s or "")).encode("ascii","ignore").decode().lower()
+ s=unicodedata.normalize("NFKD",str(s or "").replace("’","").replace("‘","").replace("'","")).encode("ascii","ignore").decode().lower()
  s=re.sub(r"[^a-z0-9 ]+"," ",s); s=re.sub(r"\s+"," ",s).strip()
  return ALIASES.get(s,s)
 MEMBERS={norm(name):conf for conf,listing in TEAMS.items() for name in listing.split("|")}
@@ -122,7 +122,7 @@ def get_net():
    r=get(url)
    ranks=parse_net_html(r.text)
    # Avoid replacing correct rankings with incomplete pages or stale cached output.
-   if len(ranks)<65:raise ValueError(f"only {len(ranks)} of 79 programs parsed")
+   if len(ranks)!=len(MEMBERS):raise ValueError(f"only {len(ranks)} of 79 programs parsed")
    d=re.search(r"NET Rank updated for games through\s+([A-Z]{3})\s+(\d{1,2})(?:st|nd|rd|th)?",r.text,re.I)
    through=None
    if d:
@@ -160,13 +160,14 @@ def write_json(path,obj):
  temp.replace(path)
 def main():
  now=today_eastern();old=previous()
+ if old.get("season_end_year") != SEASON:old={}
  status=[]
  try:
   ids=espn_teams()
-  if len(ids)<11:raise ValueError(f"ESPN resolved only {len(ids)} conference teams")
+  if len(ids)!=len(MEMBERS):raise ValueError(f"ESPN resolved only {len(ids)} conference teams")
   games,errors=load_schedules(ids)
   if len(games)<20:raise ValueError(f"only {len(games)} schedule events returned")
-  if errors:status.append(f"Some schedules unavailable: {', '.join(errors[:3])}")
+  if errors:raise ValueError(f"Some schedules unavailable: {', '.join(errors[:3])}")
   # Do not overwrite with fewer completed events than last good data.
   if sum(g["completed"] for g in games)<sum(g["completed"] for g in old.get("games",[])):
    raise ValueError("completed-game count decreased; retaining previous verified schedule")
@@ -179,13 +180,15 @@ def main():
  old_ranks={t["name"]:t.get("net") for t in old.get("teams",[]) if t.get("net")}
  if not ranks:ranks=old_ranks;net_date=old.get("sources",{}).get("net")
  old_date=old.get("sources",{}).get("net")
+ if ranks and not net_date:
+  status.append("NET source date could not be verified")
  if net_date and old_date and net_date<old_date:
   status.append("NET source older than stored snapshot; preserving previous ranks")
   ranks=old_ranks;net_date=old_date
  teams=records(games,ranks)
  hist=list(old.get("history",[]))
  # Monday snapshot only; repeated runs update the same Monday entry, never append daily noise.
- if now.weekday()==0 and len(ranks)>=65 and net_date:
+ if now.weekday()==0 and len(ranks)==len(MEMBERS) and net_date and not err and net_date>= (now.date()-dt.timedelta(days=1)).isoformat():
   key=now.date().isoformat()
   entry={"date":key,"source_through":net_date,"ranks":{t["name"]:t["net"] for t in teams if t["conference"]=="BIG EAST" and t["net"]}}
   hist=[h for h in hist if h.get("date")!=key]
