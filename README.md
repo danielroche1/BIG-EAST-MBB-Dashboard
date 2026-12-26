@@ -1,39 +1,26 @@
 # BIG EAST MBB Dashboard
 
-Personal, independent men's college basketball analytics dashboard developed by Daniel Roche.
+Independent analytics project by Daniel Roche. Not affiliated with the BIG EAST Conference.
 
-**Migration status:** Site and scheduled pipeline files are committed. First end-to-end live refresh and GitHub Pages publication still need verification. The previous private dashboard remains separate.
+Public GitHub Pages site: https://danielroche1.github.io/BIG-EAST-MBB-Dashboard/
 
-## Website
-After enabling Pages: https://danielroche1.github.io/BIG-EAST-MBB-Dashboard/
+## Operations
 
-## GitHub Pages setup
-1. Go to repository Settings → Pages.
-2. In Build and deployment, select Deploy from a branch.
-3. Choose main and /(root), then save.
-4. Verify publication status and open the website.
+A GitHub Actions workflow runs twice daily (14:32 and 19:32 UTC) and on manual dispatch. It validates the code and snapshots, retrieves public feeds, commits data, and deploys a static site artifact. No spreadsheet, private service, credentials, local computer, or ChatGPT is needed. GitHub scheduled runs may be delayed.
 
-## Automated updates
-Workflow: .github/workflows/update-dashboard.yml
+| Data | Primary | Recovery |
+|---|---|---|
+| BIG EAST results / schedules | ESPN team schedules | ESPN scoreboard for known fixtures; retain last verified records on failure |
+| AP poll | ESPN | last verified poll; game-day ranks are not overwritten |
+| NET, official quadrants, WAB | NCAA national tables | last verified national release; no partial rankings or invented quadrant records |
+| KPI, KenPom, BPI, SOR, WAB, Torvik and SOS | Warren Nolan team sheets | retain last verified all-team ratings; NCAA WAB rank when current |
+| Conference records | ESPN standings | matched Sports Reference season totals, when available |
+| Statistics | TeamRankings Division I and Sports Reference all-game totals | switch only after a complete validated comparison; last verified data otherwise |
 
-Runs at 14:32 and 19:32 UTC daily. You can run it now from Actions → Refresh BIG EAST MBB data → Run workflow. The GITHUB_TOKEN requires Contents: write. If pushes fail, inspect Settings → Actions → General → Workflow permissions.
+The NCAA release date and through-games date are distinct. Monday releases alone enter weekly NET history. A missed Monday is left missing unless the actual dated release is available. Game-level quadrants use current opponent NET and reported location, while résumé records use the official NCAA classification. The UI shows feed dates and discrepancies.
 
-Data outputs: data/current.json and data/seasons/YYYY-YYYY.json. Historical NET snapshots are captured Mondays only. No Excel workbook is required.
+A new season begins November 1; the final prior season snapshot and NET history are retained under data/seasons. During the off-season the final dashboard remains available. If a new-season schedule is unavailable, the old season remains published. NCAA membership changes affecting BIG EAST require a reviewed schedule-ID update; other comparison league counts derive from the national table.
 
-## Current coverage
-- Six dashboard views, column sorting, team profiles, per-team comparisons.
-- ESPN game scores and future schedule retrieval; Warren Nolan NET retrieval.
-- Team Statistics remains unavailable until a validated public feed is added.
-- KPI, KenPom, BPI, SOR, WAB and Torvik are not yet integrated.
-- Full feed backup strategy and automatic rollover tests are still outstanding.
-- If no verified data is published, the interface displays a warning instead of fictional figures.
+Source files: index.html, scripts/common.mjs, scripts/feeds.mjs and scripts/refresh.mjs. Run `node --test scripts/test.mjs` (Node 22+) for regression tests; `node scripts/refresh.mjs` for a live refresh. Initial data migrated from a verified public-facts snapshot (NET and rankings through Dec 23, 2026; stats through Dec 22). The fixture is for regression tests, never used by the live feed pipeline. Existing Python script is obsolete.
 
-## Data rights
-Only publish permitted public data. The project is not affiliated with the BIG EAST Conference. Do not publish any staff judgments, restricted materials, or official logos without authorization.
-
-## Local development
-Install requirements: python -m pip install -r requirements.txt
-Run: python scripts/refresh.py
-Override season if needed by setting SEASON_END_YEAR=2027.
-
-**Independent analytics project by Daniel Roche. Not affiliated with the BIG EAST Conference.**
+GitHub Pages Settings → Build and deployment → Source must be **GitHub Actions**. The workflow uploads only index.html and public data. Source errors are shown in both workflow logs and the dashboard. Publisher changes may require maintenance; no feed availability is guaranteed.

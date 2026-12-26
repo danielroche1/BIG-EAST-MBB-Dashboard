@@ -1,44 +1,1147 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BIG EAST MBB Dashboard</title><style>
-:root{--navy:#092b4c;--blue:#003865;--red:#e31837;--bg:#f3f6fa;--ink:#17283a;--muted:#64758a;--line:#dce4ed}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Arial,sans-serif}
-header{background:var(--navy);color:white;border-bottom:4px solid var(--red)}header .inner{max-width:1400px;margin:auto;padding:24px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px}header small{color:#afc8df;letter-spacing:1.5px}h1{margin:1px 0;font-size:26px}
-main{max-width:1400px;margin:auto;padding:20px 30px}nav{display:flex;gap:4px;overflow:auto;background:white;padding:4px;border:1px solid var(--line);border-radius:6px}nav button{padding:12px;min-width:max-content;flex:1;border:0;background:white;color:#52677c;font-weight:600;cursor:pointer;border-radius:4px}nav button.active{background:var(--blue);color:white}
-.panel,.metric,.notice{background:white;border:1px solid var(--line);border-radius:6px;padding:16px;margin:15px 0}.metric{margin:0;border-top:3px solid var(--blue)}.metric strong{display:block;font-size:26px}.metric small,.sub{color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
-.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}th{background:var(--blue);color:white;cursor:pointer;text-align:right;padding:9px}td{text-align:right;padding:8px;border-bottom:1px solid #e4ebf2}th:first-child,td:first-child{text-align:left}tbody tr:nth-child(even){background:#f7f9fc}
-a.team{cursor:pointer;text-decoration:underline;color:var(--blue)}.notice{border-left:4px solid #cb9b33}.filters{display:flex;gap:10px;align-items:center}select{padding:7px;border:1px solid var(--line);border-radius:4px}
-footer{max-width:1400px;margin:auto;padding:20px 30px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
-@media(max-width:800px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}header .inner,main,footer{padding-left:14px;padding-right:14px}}@media print{nav,.filters{display:none}header,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body><header><div class="inner"><div><small>MEN'S BASKETBALL · <span id="season">2026–27</span></small><h1>BIG EAST MBB Dashboard</h1></div><small id="dates">Automatic daily updates</small></div></header>
-<main><div id="health" class="notice">Loading public data…</div><nav id="tabs"></nav><section id="view"></section></main>
-<footer>Independent analytics project by Daniel Roche. Not affiliated with the BIG EAST Conference. Public-data figures reflect the last verified source refresh.</footer>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIG EAST MBB Dashboard</title>
+<style>
+* {box-sizing:border-box}
+:root {
+  --navy:#082949; --blue:#004678; --action:#075a99; --red:#da1437; --ink:#132d46;
+  --muted:#536a80; --line:#dbe3eb; --pale:#f1f5fa; --good:#087254; --bad:#b52741;
+  --radius:12px; --space:18px;
+}
+body {margin:0;color:var(--ink);background:#f2f5f9;font:14px/1.45 "Inter","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select {font:inherit;color:inherit}
+button,.file,summary,select {cursor:pointer}
+button {padding:0;border:none;background:none}
+button:focus-visible,select:focus-visible,summary:focus-visible,.file:focus-within,input:focus-visible {outline:3px solid #43aafa;outline-offset:2px}
+h1,h2,h3,p {margin:0}
+.wrap {width:min(1512px,95%);margin-inline:auto}
+.mast {background:var(--navy);color:white}
+.mast-inner,.identity,.actions,.section-head,.filters,.panel-head,.duo,footer,.statline {display:flex;align-items:center}
+.mast-inner {min-height:100px;justify-content:space-between;gap:18px;padding:17px 0}
+.identity {gap:20px}
+.logo {width:108px;background:#fff;border-radius:6px;padding:9px 10px;display:block}
+.kicker {font-size:10.5px;font-weight:700;letter-spacing:1.55px;color:#adc8df;text-transform:uppercase;margin-bottom:3px}
+h1 {font-size:clamp(21px,2vw,29px);letter-spacing:-.8px;line-height:1.18;font-weight:720}
+.actions {gap:10px}
+.dates {text-align:right;padding-right:22px;margin-right:12px;border-right:1px solid #ffffff42;color:#bfd3e5;font-size:12px;line-height:1.7}
+.dates strong {display:block;font-size:13px;color:#fff}
+.actions button,.file {display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:10px 14px;font-size:13px;font-weight:600;line-height:1.3;border-radius:7px;border:1px solid #ffffff66;white-space:nowrap}
+.actions svg {height:16px;width:16px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.upload-btn {background:white;color:var(--navy)}
+.upload-btn:hover,.upload-btn[aria-expanded=true] {background:#e6f0fb}
+.print-btn:hover {background:#ffffff1a}
+.navwrap {background:white;box-shadow:0 1px 3px #1636590c;border-bottom:1px solid var(--line)}
+nav {display:flex;align-items:stretch;overflow:auto;gap:clamp(16px,2.1vw,42px);scrollbar-width:thin}
+nav button {position:relative;white-space:nowrap;font-size:13.5px;font-weight:600;color:var(--muted);padding:16px 4px}
+nav button:hover,nav button.active {color:var(--navy)}
+nav button.active:after {content:"";position:absolute;bottom:0;left:0;right:0;background:var(--red);height:3px}
+nav button:focus-visible {outline-offset:-4px}
+#view {display:flex;flex-direction:column;gap:var(--space);min-width:0}
+#view>* {min-width:0}
+.section-head {justify-content:space-between;flex-wrap:wrap;gap:10px;min-height:34px}
+h2 {font-size:24px;line-height:1.2;letter-spacing:-.65px}
+.section-head p,.sub,.legend,#imports p,#coverage,#audit-body,footer {color:var(--muted);font-size:12px}
+.section-head p,.sub,#imports p {margin-top:5px}
+.filters {gap:8px;flex-wrap:wrap;font-size:12px}
+.filters label {display:flex;align-items:center;gap:5px;color:var(--muted)}
+.filters select,.filters input,.filters button,.file {background:#fff;border:1px solid #c9d5e2;border-radius:6px;padding:8px 10px;color:var(--ink);font-weight:550;max-width:100%}
+.filters select:hover,.file:hover,.filters button:hover {border-color:#7b97ae;background:#f6faff}
+.panel,.metrics,#imports {background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 2px 4px #11355d05;min-width:0}
+.metrics {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:hidden;align-items:stretch}
+.metric {display:flex;flex-direction:column;justify-content:center;gap:4px;padding:17px clamp(12px,1.45vw,25px);border-left:1px solid #e1e8ef}
+.metric:first-child {border:0;background:var(--blue);color:white}
+.metric small {font-size:12px;font-weight:650;color:var(--muted)}
+.metric strong {font-size:clamp(26px,2.1vw,34px);letter-spacing:-.9px;line-height:1.22}
+.metric span {font-size:11.5px;color:var(--muted)}
+.metric:first-child small,.metric:first-child span {color:#e3f1ff}
+.grid,.overview-grid,.stack {display:grid;align-items:stretch;gap:var(--space);min-width:0}
+.grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.overview-grid {grid-template-columns:minmax(0,2.12fr) minmax(305px,1fr)}
+.stack {grid-template-rows:auto 1fr}
+.panel {padding:18px 20px}
+.panel-head {justify-content:space-between;gap:10px;margin-bottom:14px}
+h3 {font-size:16.5px;line-height:1.3;letter-spacing:-.3px}
+.tablewrap {max-width:100%;overflow:auto;scrollbar-width:thin}
+table {width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:12.5px;line-height:1.4}
+th,td {text-align:right;border-bottom:1px solid #e8edf3}
+th {padding:0;background:var(--pale);font-size:11.5px;font-weight:650;color:#405970;border-color:#dfe7f1}
+th:first-child,td:first-child {text-align:left;position:sticky;left:0;z-index:1}
+th:first-child {border-top-left-radius:6px}
+th:last-child {border-top-right-radius:6px}
+th button {display:block;font:inherit;text-align:inherit;width:100%;white-space:nowrap;padding:10px 9px}
+th button span {font-size:11px;opacity:.62}
+th button:hover,th[aria-sort] {background:#dfebf7;color:#003f73}
+th[aria-sort] span {opacity:1}
+th button:focus-visible {outline-offset:-2px}
+td {padding:10px 9px;background:#fff}
+tr:last-child td {border-bottom:0}
+td:first-child {font-weight:600}
+tr.highlight td {background:#e9f3fd;font-weight:700}
+tbody tr:hover td {background:#f3f8fe}
+.profile>.panel {height:100%}
+.profile td {padding-block:11px}
+.profile th button,.profile td {padding-inline:7px}
+.team-link,.link {color:var(--action);font-weight:650;text-align:left}
+.team-link:hover,.link:hover {text-decoration:underline}
+.link {font-size:12px;white-space:nowrap}
+.rank {display:inline-block;text-align:center;min-width:33px;font-size:12px;padding:3px 5px;border-radius:5px;font-weight:650;background:#f0f2f6;color:var(--ink)}
+.r1 {background:#d9f3eb;color:#075b44}
+.r2 {background:#e1eefe;color:#124f87}
+.r3 {background:#fff0d7;color:#825008}
+.r4 {background:#fbe1e6;color:#99263c}
+.good,.bad,.flat {font-weight:650}
+.good {color:var(--good)}
+.bad {color:var(--bad)}
+.flat {color:#687e91}
+.winbar {display:flex;gap:9px;align-items:center;justify-content:flex-end}
+.winbar .track {width:clamp(38px,5vw,85px)}
+.winbar b {min-width:44px;text-align:right;font-weight:550}
+.track {height:7px;border-radius:5px;background:#e7eef5;overflow:hidden}
+.fill {height:100%;border-radius:5px;background:#0a609a}
+.barrow {display:grid;grid-template-columns:minmax(84px,.5fr) 2fr 55px;align-items:center;gap:10px;font-size:12.5px;margin:12px 0}
+.barrow strong {text-align:right}
+.duo {justify-content:space-between;font-size:12px;gap:10px}
+.legend {margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.quad {display:grid;grid-template-columns:27px 1fr 48px 56px;align-items:center;gap:10px;min-height:35px;font-size:12.5px}
+.quad .track {display:flex;height:11px;background:#e9eef4}
+.quad .won,.won {background:#006098}
+.quad .lost,.lost {background:#dc4960}
+.quad span,.quad strong {text-align:right}
+.swatch {width:9px;height:9px;display:inline-block;border-radius:2px;margin-right:5px}
+.quads {display:flex;flex-direction:column;justify-content:space-between}
+.chips {display:flex;gap:8px;flex-wrap:wrap}
+.chips button {padding:5px 9px;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:6px}
+.chips button.selected {background:#e6eff8;color:var(--blue);border-color:#7fa2c3}
+.chart {width:100%;display:block;height:auto;max-height:360px}
+.graph {overflow:auto}
+.empty {padding:23px 10px;color:var(--muted);font-size:13px;text-align:center;background:var(--pale);border-radius:6px}
+#scorelist {display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));gap:10px}
+.match {padding:12px;border:1px solid #e1e8f0;border-radius:8px;font-size:12px}
+.match .duo {font-size:13px;line-height:1.85}
+.match .duo:last-of-type {margin-top:1px}
+.match .sub {font-size:11px;margin-top:0;margin-bottom:6px}
+.match b {font-size:15px}
+.match .winner {font-weight:700;color:#063e6e}
+.match .loser {color:var(--muted)}
+#panel-area {display:flex;gap:12px;align-items:center}
+#view .switch {display:flex;align-items:center;background:var(--pale);border-radius:7px;padding:3px}
+.switch button {padding:6px 10px;font-size:12px;font-weight:600;color:var(--muted);border-radius:5px}
+.switch .selected {color:var(--navy);background:white;box-shadow:0 1px 3px #17375725}
+#imports {margin:0 0 18px;padding:18px}
+#imports h2 {font-size:17px}
+.upload-grid {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.upload-grid>div {flex:1;min-width:230px}
+.file {position:relative;padding:10px 13px;overflow:hidden}
+.file input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.file.primary {background:var(--blue);color:white;border-color:var(--blue)}
+button:disabled {opacity:.55;cursor:default}
+#coverage {margin-top:12px;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
+#notice:empty {display:none}
+#notice:not(:empty) {margin-top:12px;color:var(--blue);font-weight:600}
+#audit {font-size:12px}
+#audit summary {padding:6px 10px;border:1px solid var(--line);border-radius:6px;color:var(--muted);background:white;font-weight:550}
+#audit.alert summary {background:#fff6e6;border-color:#ecd6ac;color:#794902}
+#audit[open] {margin:0 0 16px;background:white;border:1px solid var(--line);border-radius:7px}
+#audit[open] summary {border:0}
+#audit-body {padding:9px 12px}
+#audit-body p+p {margin-top:5px}
+#audit:not([open]) + #view .section-head {padding-right:165px}
+main.wrap {position:relative;margin-top:22px}
+#audit:not([open]) {position:absolute;right:0;top:0;z-index:2;margin:0}
+#imports:not([hidden]) ~ #audit {position:static;float:none;margin:0 0 16px;max-width:100%}
+#imports:not([hidden]) ~ #view .section-head {padding-right:0}
+footer {justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:16px 0 22px;margin-top:22px;font-size:11.5px}
+@media(min-width:1160px) {
+ #scorelist:has(.match:nth-child(5)) {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:1180px) {
+ .wrap {width:96%}
+ .panel {padding:16px 14px}
+ .overview-grid {grid-template-columns:minmax(0,1fr) 300px}
+ .winbar .track {display:none}
+ .profile th button,.profile td {padding-inline:5px}
+ .dates {padding-right:15px;margin-right:5px}
+ .identity {gap:14px}
+ .print-btn span {display:none}
+}
+@media(max-width:990px) {
+ .overview-grid {grid-template-columns:1fr}
+ .stack {grid-template-columns:1fr 1fr;grid-template-rows:auto}
+ .winbar .track {display:block;width:58px}
+ .metric {padding:13px}
+ .metric span {font-size:11px}
+ .identity .logo {width:88px}
+ .mast-inner {flex-wrap:wrap;min-height:0}
+ .dates {font-size:11px}
+ .dates strong {font-size:12px}
+ .kicker {font-size:9px}
+ nav {gap:16px}
+ nav button {font-size:12px}
+}
+@media(max-width:820px) {
+ .mast-inner {display:block}
+ .actions {margin-top:16px}
+ .dates {border:none;text-align:left;flex:1;padding:0}
+ .metrics {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .metric:nth-child(4) {border-left:0}
+ .metric:nth-child(n+4) {border-top:1px solid var(--line)}
+ .grid,.stack {grid-template-columns:1fr}
+ .wrap {width:94%}
+ .section-head {flex-direction:column;align-items:flex-start}
+ #audit:not([open]) + #view .section-head {padding:0}
+ #audit:not([open]) + #view h2 {padding-right:130px;font-size:21px}
+ .panel-head {flex-wrap:wrap}
+ .chart {min-width:635px}
+ .profile td {padding-block:8px}
+}
+@media(max-width:565px) {
+ :root {--space:12px}
+ h1 {font-size:19px}
+ .kicker {letter-spacing:.8px}
+ .identity {gap:10px}
+ .identity .logo {width:73px;padding:7px}
+ .actions {gap:6px}
+ .actions button {font-size:12px;padding:9px}
+ .wrap {width:93%}
+ .metric {padding:11px 9px}
+ .metric small {font-size:11px}
+ .metric strong {font-size:23px}
+ .metric span {font-size:10px}
+ .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .metric:nth-child(odd) {border-left:none}
+ .metric:nth-child(4) {border-left:1px solid var(--line)}
+ .metric:nth-child(3) {border-top:1px solid var(--line)}
+ .section-head p {max-width:95%}
+ th button,td {padding:9px 6px}
+ #audit summary {font-size:11px;padding:5px 7px}
+ #panel-area {flex-wrap:wrap}
+ .panel {padding:14px 12px}
+ #scorelist {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .match {padding:8px}
+ .match .duo {font-size:11.5px;line-height:1.35}
+ .match .sub {font-size:10px}
+ .upload-grid>div {min-width:100%}
+ .file {white-space:normal;font-size:12px}
+}
+@media(max-width:370px) {
+ .wrap {width:95%}
+ .metric strong {font-size:21px}
+ .dates strong {font-size:10px}
+ .dates {font-size:10px}
+ .actions button {padding:6px}
+ .actions svg {width:13px}
+ .filters {max-width:100%}
+ .panel {padding:12px 8px}
+ #scorelist {grid-template-columns:1fr}
+}
+@page {size:landscape;margin:9mm}
+@media print {
+ * {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body {background:white}
+ .wrap {width:100%}
+ .navwrap,.actions button,#imports,#audit,.filters,th button span,.link,.switch {display:none!important}
+ .mast-inner {min-height:0;padding:8px 14px}
+ .logo {width:78px}
+ .dates {margin-right:0;border:none;padding-right:0}
+ h1 {font-size:19px}
+ h2 {font-size:18px}
+ h3 {font-size:14px}
+ main.wrap {margin-top:10px}
+ #view,.stack,.grid,.overview-grid {gap:9px}
+ #view .section-head {padding:0!important;min-height:0}
+ .metrics {grid-template-columns:repeat(6,minmax(0,1fr))}
+ .metric {padding:8px}
+ .metric strong {font-size:22px}
+ .metric span,.metric small,.sub,.legend,.section-head p {font-size:9.5px}
+ .panel {padding:9px;box-shadow:none}
+ .panel-head {margin-bottom:6px}
+ .overview-grid {grid-template-columns:2fr 1fr}
+ .stack {grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ .tablewrap,.graph {overflow:visible}
+ table,th,th button {font-size:9px}
+ td,.profile td,th button,.profile th button {padding:4px 3px}
+ .rank {font-size:10px;min-width:22px;padding:1px 2px}
+ .winbar .track {display:none}
+ .quad {font-size:10px;min-height:24px}
+ td:first-child,th:first-child {position:static}
+ .match,.metrics,.panel-head,tr,.graph,.overview-grid {break-inside:avoid}
+ .panel-head,h2,h3 {break-after:avoid}
+ #scorelist {grid-template-columns:repeat(5,minmax(0,1fr))}
+ .match {padding:5px}
+ .match .duo,.match b,.match .sub {font-size:10px;line-height:1.35}
+ #view,#view>.panel {display:block}
+ #view>*+* {margin-top:10px}
+ .team-link {color:inherit}
+ .chart {max-height:255px}
+}
+
+.public-mark{background:#fff;color:#00365b;border-bottom:4px solid #e31837;font-size:19px;font-weight:900;font-style:italic;line-height:.95;padding:10px 14px;border-radius:3px;text-align:center;letter-spacing:-.5px} #seasonPicker{max-width:110px;background:white;color:#152839;border:1px solid #d5dde7;border-radius:4px;padding:6px} </style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <div class="identity">
+      <div class="public-mark" aria-hidden="true">BIG<br>EAST</div>
+      <div><div class="kicker" id="season"></div><h1>BIG EAST MBB Dashboard</h1></div>
+    </div>
+    <div class="actions">
+      <div class="dates" id="dates"></div>
+      <label>Season <select id="seasonPicker" aria-label="Select season"></select></label>
+      <button id="print" class="print-btn" aria-label="Print or save active section as PDF" title="Print / PDF">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg><span>Print / PDF</span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="navwrap"><nav class="wrap" id="tabs" aria-label="Dashboard sections"></nav></div>
+<main class="wrap">
+  <details id="audit"><summary id="audit-title"></summary><div id="audit-body"></div></details>
+  <div id="view"></div>
+  <footer><span>Independent analytics project by Daniel Roche · Not affiliated with the BIG EAST Conference</span><span id="foot"></span></footer>
+</main>
+<div id="loading" role="status" class="wrap">Loading basketball data…</div>
 <script>
-"use strict";
-const TABS=["Overview","Team Résumés","Conference Comparison","Schedule & Results","NET Trends","Team Statistics"];
-const CONFS=["BIG EAST","ACC","Big 12","Big Ten","SEC"];
-let data=null,tab=0,sortBy=0,ascending=true,chosen="",filter="All teams";
-const el=id=>document.getElementById(id),e=s=>String(s===undefined||s===null?"":s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-const value=v=>v===undefined||v===null||v===""?"—":String(v),percent=(w,n)=>n?(100*w/n).toFixed(1)+"%":"—";
-function cmp(a,b){let x=value(a),y=value(b),nx=Number(x.replace(/[^0-9.-]/g,"")),ny=Number(y.replace(/[^0-9.-]/g,""));return x!=="—"&&y!=="—"&&!isNaN(nx)&&!isNaN(ny)?nx-ny:x.localeCompare(y,undefined,{numeric:true})}
-function grid(headers,rows,links=false){let i=Math.min(sortBy,headers.length-1),r=[...rows].sort((a,b)=>(ascending?1:-1)*cmp(a[i],b[i]));return '<div class="tablewrap"><table><thead><tr>'+headers.map((h,j)=>'<th data-sort="'+j+'" tabindex="0">'+e(h)+(i===j?(ascending?" ↑":" ↓"):"")+'</th>').join("")+'</tr></thead><tbody>'+r.map(row=>'<tr>'+row.map((x,j)=>'<td>'+(links&&j===0?'<a class="team" data-team="'+e(x)+'">'+e(value(x))+'</a>':e(value(x)))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'}
-function panel(title,html,subtitle=""){return '<article class="panel"><h3>'+e(title)+'</h3>'+(subtitle?'<p class="sub">'+e(subtitle)+'</p>':"")+html+'</article>'}
-function metric(name,val){return '<div class="metric"><small>'+e(name)+'</small><strong>'+e(value(val))+'</strong></div>'}
-function be(){return (data.teams||[]).filter(x=>x.conference==="BIG EAST")}
-function q(t,k){let z=t.q?.["q"+k];return z?z.w+"–"+z.l:"—"}
-function records(){let team=be(),w=team.reduce((a,x)=>a+x.wins,0),games=team.reduce((a,x)=>a+x.wins+x.losses,0);return '<h2>League overview</h2><p class="sub">BIG EAST team records, NET rankings and quadrants.</p><div class="metrics">'+metric("Wins",w)+metric("Win %",percent(w,games))+metric("Top 30 NET",team.filter(x=>x.net&&x.net<=30).length)+metric("Top 75 NET",team.filter(x=>x.net&&x.net<=75).length)+metric("Q1 wins",team.reduce((a,x)=>a+(x.q?.q1?.w||0),0))+'</div>'+panel("Team snapshot",grid(["Team","Record","Win %","NET","Q1","Q2","Q3","Q4"],team.map(x=>[x.name,x.wins+"–"+x.losses,percent(x.wins,x.wins+x.losses),x.net,q(x,1),q(x,2),q(x,3),q(x,4)]),true))}
-function resumes(){let team=be();let selected=team.find(t=>t.name===chosen);let detail=selected?panel(selected.name+" game log",grid(["Date","Opponent","Site","W/L","Score","Quad"],selected.results.map(x=>[x.date,x.opponent,x.site,x.win?"W":"L",x.score,x.quadrant?"Q"+x.quadrant:null]))):"";return '<h2>Team résumés</h2><p class="sub">Click a team to view its game-by-game record.</p>'+panel("Team rankings",grid(["Team","NET","Overall","Q1","Q2","Q3","Q4"],team.map(x=>[x.name,x.net,x.wins+"–"+x.losses,q(x,1),q(x,2),q(x,3),q(x,4)]),true))+detail}
-function comparisons(){let rows=CONFS.map(c=>{let team=(data.teams||[]).filter(x=>x.conference===c),w=0,l=0,total=0;for(let t of team){total+=t.wins+t.losses;for(let k of [1,2]){w+=t.q?.["q"+k]?.w||0;l+=t.q?.["q"+k]?.l||0}}return[c,team.length,w+l,((w+l)/(team.length||1)).toFixed(2),percent(w+l,total),w+"–"+l,percent(w,w+l),(w/(team.length||1)).toFixed(2)]});return '<h2>Conference comparison</h2><p class="sub">Fairer comparisons using games per team, win percentage and schedule share.</p>'+panel("All five conferences",grid(["Conference","Teams","Q1+Q2 Games","Games / Team","Schedule Share","Q1+Q2 W–L","Win %","Wins / Team"],rows))}
-function schedule(){let opts=["All teams",...be().map(x=>x.name)];let g=(data.games||[]).filter(x=>filter==="All teams"||x.home===filter||x.away===filter);return '<h2>Schedule &amp; results</h2><div class="filters"><label>Team: <select id="team-filter">'+opts.map(x=>'<option '+(x===filter?"selected":"")+'>'+e(x)+'</option>').join("")+'</select></label></div>'+panel("Completed",grid(["Date","Away","Score","Home","Score"],g.filter(x=>x.completed).map(x=>[x.date,x.away,x.away_score,x.home,x.home_score])))+panel("Upcoming",grid(["Date","Away","Home","Site"],g.filter(x=>!x.completed).map(x=>[x.date,x.away,x.home,x.neutral?"Neutral":"Home/Away"])))}
-function trends(){let h=data.history||[];return '<h2>NET trends</h2><p class="sub">Monday archives only. NET improvement means a lower rank.</p>'+panel("Conference NET depth",grid(["Week","Ranked","Top 30","Top 75"],h.map(x=>{let a=Object.values(x.ranks||{});return[x.date,a.length,a.filter(y=>y<=30).length,a.filter(y=>y<=75).length]})))+panel("Team history",grid(["Team",...h.map(x=>x.date)],be().map(t=>[t.name,...h.map(x=>x.ranks?.[t.name])]),true))}
-function statistics(){return '<h2>Team statistics</h2>'+panel("Data source validation",'<p class="sub">Detailed team box-score averages will appear only after a complete public statistics feed has passed validation. No invented or outdated values are displayed.</p>')}
-function render(){el("tabs").innerHTML=TABS.map((x,i)=>'<button data-tab="'+i+'" class="'+(tab===i?"active":"")+'">'+e(x)+'</button>').join("");if(!data){el("view").innerHTML=panel("Waiting for first verified refresh",'<p class="sub">The site has been deployed, but the independent data pipeline has not yet published a valid dataset. Check GitHub Actions.</p>');return}
-el("dates").textContent="Games through "+value(data.sources?.games)+" · NET through "+value(data.sources?.net);el("season").textContent=data.season||"2026–27";
-el("health").innerHTML='<b>Last refresh:</b> '+e(value(data.updated_at))+' Eastern · <b>Games:</b> '+e(value(data.sources?.games))+' · <b>NET:</b> '+e(value(data.sources?.net))+(data.warnings?.length?'<details><summary>'+data.warnings.length+' source warning(s)</summary>'+data.warnings.map(x=>'<p>'+e(x)+'</p>').join("")+'</details>':"");
-el("view").innerHTML=[records,resumes,comparisons,schedule,trends,statistics][tab]();
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=+b.dataset.tab;sortBy=0;ascending=true;render()});
-document.querySelectorAll("[data-sort]").forEach(b=>{let fn=()=>{let n=+b.dataset.sort;ascending=n===sortBy?!ascending:true;sortBy=n;render()};b.onclick=fn;b.onkeydown=ev=>{if(ev.key==="Enter"){fn()}}});
-document.querySelectorAll("[data-team]").forEach(b=>b.onclick=()=>{chosen=b.dataset.team;tab=1;sortBy=0;render()});
-if(el("team-filter"))el("team-filter").onchange=ev=>{filter=ev.target.value;render()}}
-async function boot(){try{const r=await fetch("./data/current.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error(r.status);data=await r.json()}catch(err){el("health").textContent="The site is online, but no verified data snapshot is published yet."}render()}boot();
-</script></body></html>
+'use strict';
+
+const TEAMS = ['Butler', 'Creighton', 'DePaul', 'Georgetown', 'Marquette', 'Providence', 'Seton Hall', "St. John's", 'UConn', 'Villanova', 'Xavier'];
+const CONFS = ['Big East', 'ACC', 'Big 12', 'Big Ten', 'SEC'];
+const EXPECT = [11, 18, 16, 18, 16];
+const RANKS = ['KPI', 'KenPom', 'BPI', 'SOR', 'WAB', 'Torvik'];
+const SECTIONS = ['Overview', 'Team Résumés', 'Conference Comparison', 'Schedule & Results', 'NET Trends', 'Team Statistics'];
+const $ = id => document.getElementById(id),
+  esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[c]);
+const text = v => String(v ?? '').trim(),
+  num = v => v === null || v === undefined || text(v) === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null,
+  rank = v => {
+    let n = num(v);
+    return n !== null && n > 0 && Number.isInteger(n) ? n : null;
+  },
+  fmt = (v, d = 0) => v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(d),
+  pct = v => v == null ? '—' : (100 * v).toFixed(1) + '%',
+  signed = v => v == null ? '—' : (v > 0 ? '+' : '') + fmt(v),
+  avg = a => {
+    a = a.filter(v => v != null && Number.isFinite(v));
+    return a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+  },
+  sum = a => a.reduce((s, v) => s + (v ?? 0), 0),
+  date = v => {
+    if (!text(v)) return '';
+    let n = num(v);
+    let d = n !== null ? new Date(Date.UTC(1899, 11, 30) + n * 86400000) : new Date(v);
+    return Number.isNaN(+d) ? '' : d.toISOString().slice(0, 10);
+  },
+  dateLabel = v => v ? new Date(v + 'T12:00:00').toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  }) : 'Not supplied';
+const clean = v => text(v).replace(/\s*\((AQ|NIT|AUTO|AT-LARGE)\)\s*$/ig, '').trim();
+const alias = {
+  'connecticut': 'uconn',
+  'st johns ny': 'st johns',
+  'saint johns': 'st johns',
+  'saint johns ny': 'st johns',
+  'fairleigh dickinson': 'fdu',
+  'maryland eastern shore': 'umes',
+  'south fla': 'south florida',
+  'west ga': 'west georgia',
+  'niu': 'northern illinois',
+  'north ala': 'north alabama',
+  'long island': 'liu',
+  'loyola maryland': 'loyola md',
+  'loyola (md)': 'loyola md',
+  'saint peters': 'st peters',
+  'saint marys': 'st marys',
+  'mount saint marys': 'mount st marys',
+  'umkc': 'kansas city',
+  'nc state': 'north carolina state',
+  'nc st': 'north carolina state',
+  'fiu': 'florida international',
+  'umass lowell': 'massachusetts lowell'
+};
+function key(v) {
+  let k = clean(v).toLowerCase().replace(/[.’']/g, '').replace(/\s+/g, ' ').replace(/\(ny\)/g, 'ny').trim();
+  return alias[k] || k;
+}
+const conf = v => CONFS.find(c => c.toLowerCase() === text(v).toLowerCase()) || text(v),
+  be = v => conf(v) === 'Big East',
+  display = v => be(v) ? 'BIG EAST' : v;
+function record(v) {
+  let m = text(v).match(/^(\d+)\s*[-–—]\s*(\d+)$/);
+  return m ? [+m[1], +m[2]] : null;
+}
+const recstr = r => r ? r.join('–') : '—',
+  recsum = a => a.length && a.every(Boolean) ? [sum(a.map(r => r[0])), sum(a.map(r => r[1]))] : null,
+  wp = r => r && r[0] + r[1] > 0 ? r[0] / (r[0] + r[1]) : null,
+  games = r => r ? r[0] + r[1] : null;
+function quadrant(n, s) {
+  if (!rank(n)) return null;
+  let bounds = {
+    home: [30, 75, 160],
+    neutral: [50, 100, 200],
+    away: [75, 135, 240]
+  }[text(s).toLowerCase()];
+  if (!bounds) return null;
+  return 1 + bounds.filter(b => n > b).length;
+}
+let section = 0,
+  team = 'All teams',
+  scheduleView = 'Upcoming',
+  kind = 'All games',
+  quadFilter = 'All quadrants',
+  statScope = 'Conference averages',
+  sortRank = 'NET',
+  fromDate = '',
+  toDate = '';
+function unique(rows, get, issues, label) {
+  let m = new Map(),
+    duplicates = 0;
+  for (let r of rows) {
+    let k = get(r);
+    if (m.has(k)) {
+      duplicates++;
+      continue;
+    }
+    m.set(k, r);
+  }
+  if (duplicates) issues.push(`${label}: ${duplicates} duplicate entries ignored (first retained). Review source.`);
+  return [...m.values()];
+}
+function model() {
+  let issues = [],
+    nc = unique(data.ncaa.length ? data.ncaa : data.resumeNcaa || [], r => key(r.name), issues, 'NCAA teams'),
+    netMap = new Map(nc.map(r => [key(r.name), r])),
+    netDate = nc.length ? data.ncaa.length ? data.trackerDate : data.resumeDate : '',
+    rankMap = new Map(unique(data.ranks, r => key(r.team), issues, 'Résumé rankings').map(r => [key(r.team), r.vals]));
+  let completed = unique(data.log.filter(g => ['W', 'L'].includes(g.result) && g.score != null && g.oppScore != null && g.score !== g.oppScore && g.score > g.oppScore === (g.result === 'W')), g => [g.date, key(g.team), key(g.opp)].join('|'), issues, 'Game Log');
+  if (data.log.length > completed.length) issues.push(`${data.log.length - completed.length} game log rows excluded (duplicate, incomplete or inconsistent result).`);
+  let completedKeys = new Set(completed.map(g => [g.date, key(g.team), key(g.opp)].join('|')));
+  let upcoming = unique(data.upcoming.filter(g => !completedKeys.has([g.date, key(g.team), key(g.opp)].join('|'))), g => [g.date, key(g.team), key(g.opp)].join('|'), issues, 'Upcoming games');
+  if (data.upcoming.length > upcoming.length) issues.push('Completed or repeated matchups omitted from upcoming list.');
+  let latestGame = completed.map(g => g.date).sort().at(-1) || '';
+  let rankGame = g => {
+    let n = netMap.get(key(g.opp))?.net ?? null;
+    return {
+      ...g,
+      net: n,
+      q: quadrant(n, g.site)
+    };
+  };
+  completed = completed.map(rankGame);
+  upcoming = upcoming.map(rankGame);
+  let ncGames = completed.filter(g => g.type.toLowerCase() === 'non-conference');
+  let stats = unique(data.stats, r => key(r.team), issues, 'Team stats');
+  let history = unique(data.history, r => r.date, issues, 'NET history');
+  let beRows = nc.filter(r => be(r.conf));
+  if (!nc.length) issues.push('No NCAA ranking rows loaded. NET-based reports remain blank.');
+  if (nc.length && beRows.length !== 11) issues.push(`NCAA snapshot has ${beRows.length}/11 BIG EAST teams.`);
+  if (nc.length) {
+    let missing = unique([...completed, ...upcoming].filter(g => !g.net && !/tbd|\//i.test(g.opp)), g => key(g.opp), [], '').map(g => g.opp);
+    if (missing.length) issues.push(`No NET match for ${missing.length} opponent name(s): ${missing.slice(0, 12).join(', ')}${missing.length > 12 ? '…' : ''}. Non-DI or unresolved aliases remain blank.`);
+  }
+  if (nc.length && !netDate) issues.push('NCAA snapshot date missing.');
+  let dates = [...new Set(stats.map(r => r.date).filter(Boolean))];
+  if (dates.length > 1) issues.push('Team statistics contain mixed snapshot dates. Check before comparing.');
+  if (stats.some(r => !r.date)) issues.push('Some team statistics are missing snapshot dates.');
+  if (data.sourceStatus && /sample|synthetic|preseason/i.test(data.sourceStatus) && nc.length) issues.push('NET is not yet available.');
+  let ncLog = ncGames.length ? [ncGames.filter(g => g.result === 'W').length, ncGames.filter(g => g.result === 'L').length] : null;
+  let ncNCAA = recsum(beRows.map(r => r.nc));
+  if (ncLog && ncNCAA && ncLog.join() !== ncNCAA.join()) issues.push(`Non-conference records differ: Game Log ${recstr(ncLog)} vs NCAA ${recstr(ncNCAA)}. Compare scope/date; non-DI results may differ.`);
+  return {
+    issues,
+    nc,
+    netMap,
+    netDate,
+    rankMap,
+    beRows,
+    completed,
+    upcoming,
+    ncGames,
+    stats,
+    history,
+    latestGame,
+    ncLog,
+    ncNCAA,
+    statDates: dates
+  };
+}
+const empty = s => `<div class="empty">${esc(s)}</div>`,
+  panel = (title, sub, body) => `<section class="panel"><h3>${esc(title)}</h3><p class="sub">${esc(sub)}</p>${body}</section>`,
+  cards = a => `<div class="metrics">${a.map(([k, v, n]) => `<div class="metric"><small>${esc(k)}</small><strong>${esc(v)}</strong><span>${esc(n || '')}</span></div>`).join('')}</div>`,
+  table = sortableTable,
+  rankCell = n => ({
+    html: n == null ? '—' : `<span class="rank r${n <= 30 ? 1 : n <= 75 ? 2 : n <= 160 ? 3 : 4}">${esc(n)}</span>`
+  }),
+  delta = n => ({
+    html: n == null ? '—' : `<span class="${n > 0 ? 'good' : n < 0 ? 'bad' : ''}">${signed(n)}</span>`
+  }),
+  bar = (name, v, label, max = 1, color = '') => `<div class="barrow"><span>${esc(name)}</span><div class="track"><div class="fill" style="width:${v == null ? 0 : Math.max(0, Math.min(100, 100 * v / max))}%;${color ? 'background:' + color : ''}"></div></div><strong>${esc(label)}</strong></div>`;
+const recFor = g => g.length ? [g.filter(x => x.result === 'W').length, g.filter(x => x.result === 'L').length] : null;
+const allQ = (rows, i) => recsum(rows.map(r => r.q[i]));
+const countNet = (rows, max) => rows.filter(r => r.net && r.net <= max).length;
+const tname = r => TEAMS.find(t => key(t) === key(r)) || r;
+function selectMarkup(id, options, value) {
+  return `<select id="${id}" aria-label="${esc({
+    teamSelect: "Program",
+    rankSort: "Ranking",
+    statSelect: "Stat scope",
+    scheduleSelect: "Game status",
+    kindSelect: "Game type",
+    quadSelect: "Quadrant"
+  }[id] || id)}">${options.map(o => `<option${o === value ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+}
+function header(title, sub, filter = '') {
+  return `<div class="section-head"><div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div><div class="filters">${filter}</div></div>`;
+}
+function scheduleTable(rows, done) {
+  return table(['Date', 'Team', 'Opponent', 'Opp conf', 'Site', ...(done ? ['Result', 'Score', 'Margin', 'AP rank'] : []), 'Opp NET', 'Quad'], rows.map(g => [dateLabel(g.date), tname(g.team), g.opp, display(g.conf), g.site, ...(done ? [g.result, `${g.score}–${g.oppScore}`, delta(g.score - g.oppScore), g.ap] : []), rankCell(g.net), g.q ? 'Q' + g.q : '—']));
+}
+const sorting = new Map();
+const alphabet = new Intl.Collator('en', {
+  numeric: true,
+  sensitivity: 'base'
+});
+function sortKey(value, heading) {
+  if (value?.sortValue != null) return [value.sortValue];
+  const label = text(value?.html?.replace(/<[^>]*>/g, '') ?? value);
+  if (!label || label === '—' || label === 'Not supplied') return null;
+  if (heading === 'Date') return [Date.parse(label)];
+  const pair = record(label);
+  if (pair) {
+    const [wins, losses] = pair;
+    if (heading === 'Score') return [wins, losses];
+    return games(pair) ? [wp(pair), wins, -losses] : null;
+  }
+  const number = num(label.replace(/%$|\/\d+$/, ''));
+  return [number ?? label];
+}
+function compareValues(a, b, direction) {
+  if (!a || !b) return Number(!a) - Number(!b);
+  for (let i = 0; i < a.length; i++) {
+    const diff = typeof a[i] === 'number' && typeof b[i] === 'number' ? a[i] - b[i] : alphabet.compare(a[i], b[i]);
+    if (diff) return direction * diff;
+  }
+  return 0;
+}
+function sortableTable(heads, rows, highlight = -1) {
+  if (!rows.length) return empty('No matching data loaded.');
+  const id = section + '|' + heads.join('|');
+  const order = sorting.get(id);
+  const body = rows.map((cells, index) => ({
+    cells,
+    index
+  }));
+  if (order) {
+    const {
+      column,
+      direction
+    } = order;
+    for (const item of body) item.key = sortKey(item.cells[column], heads[column]);
+    body.sort((a, b) => compareValues(a.key, b.key, direction));
+  }
+  const headers = heads.map((heading, column) => {
+    const active = order?.column === column;
+    const ascending = active && order.direction === 1;
+    const aria = active ? ' aria-sort="' + (ascending ? 'ascending' : 'descending') + '"' : '';
+    const hint = rows.some(row => record(row[column])) && heading !== 'Score' ? ' by win percentage, then wins' : '';
+    return `<th scope="col"${aria}><button type="button" data-column="${column}" title="Sort ${esc(heading)}${hint}">${esc(heading)} <span aria-hidden="true">${active ? ascending ? '↑' : '↓' : '↕'}</span></button></th>`;
+  });
+  const lines = body.map(({
+    cells,
+    index
+  }) => {
+    const values = cells.map(v => '<td>' + (v?.html ?? esc(v ?? '—')) + '</td>');
+    return '<tr' + (index === highlight ? ' class="highlight"' : '') + '>' + values.join('') + '</tr>';
+  });
+  return `<div class="tablewrap"><table data-sort="${esc(id)}"><thead><tr>${headers.join('')}</tr></thead><tbody>${lines.join('')}</tbody></table></div>`;
+}
+function bindSorting() {
+  $('view').querySelectorAll('table[data-sort]').forEach(table => {
+    const id = table.dataset.sort;
+    table.querySelectorAll('button[data-column]').forEach(button => {
+      button.onclick = () => {
+        const column = Number(button.dataset.column);
+        const previous = sorting.get(id);
+        const direction = previous?.column === column ? -previous.direction : 1;
+        sorting.set(id, {
+          column,
+          direction
+        });
+        const left = table.parentElement.scrollLeft;
+        render();
+        const replacement = Array.from($('view').querySelectorAll('table[data-sort]')).find(t => t.dataset.sort === id);
+        replacement.parentElement.scrollLeft = left;
+        replacement.querySelectorAll('button[data-column]')[column].focus({
+          preventScroll: true
+        });
+      };
+    });
+  });
+}
+const WEEK_MS = 7 * 86400000;
+function archiveRows(tracker, previous) {
+  const seasonStart = season => text(season).match(/\d{4}/)?.[0];
+  const year = seasonStart(tracker.season);
+  const firstDate = year === '2026' ? '2026-12-07' : year ? year + '-11-01' : '';
+  const prior = previous && year && seasonStart(previous.season) === year ? previous.history : [];
+  const archive = new Map();
+  const isWeeklyDate = day => day && day >= firstDate && (!tracker.trackerDate || day <= tracker.trackerDate) && new Date(day).getUTCDay() === 1;
+  for (const row of [...prior, ...tracker.history]) {
+    if (!isWeeklyDate(row.date)) continue;
+    const values = {
+      ...archive.get(row.date)?.values
+    };
+    for (const [id, net] of Object.entries(row.values)) {
+      if (rank(net)) values[id] = net;
+    }
+    archive.set(row.date, {
+      date: row.date,
+      values
+    });
+  }
+  // Only a Monday NCAA export can supply or revise the week's snapshot.
+  const teams = tracker.ncaa.filter(t => be(t.conf));
+  if (isWeeklyDate(tracker.trackerDate) && teams.length === TEAMS.length) {
+    const values = Object.fromEntries(teams.map(t => [key(t.name), t.net]));
+    if (TEAMS.every(name => values[key(name)])) archive.set(tracker.trackerDate, {
+      date: tracker.trackerDate,
+      values
+    });
+  }
+  return [...archive.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+function weeklyNet(history) {
+  const latest = history.at(-1);
+  if (!latest) return {};
+  const monday = Date.parse(latest.date);
+  const previousDate = new Date(monday - WEEK_MS).toISOString().slice(0, 10);
+  const prior = history.find(row => row.date === previousDate);
+  const nextDate = new Date(monday + WEEK_MS).toISOString().slice(0, 10);
+  return {
+    latest,
+    prior,
+    previousDate,
+    nextDate
+  };
+}
+function siteExplanation(played, official) {
+  const game = played.find(g => g.date === '2026-12-12' && key(g.team) === 'villanova' && key(g.opp) === 'wisconsin' && g.site.toLowerCase() === 'neutral');
+  if (!game) return '';
+  const homeQuad = quadrant(game.net, 'Home');
+  if (!homeQuad || homeQuad === game.q) return '';
+  const reconciles = official.every((record, index) => {
+    const group = played.filter(g => (g === game ? homeQuad : g.q) === index + 1);
+    return recstr(recFor(group) ?? [0, 0]) === recstr(record);
+  });
+  if (!reconciles) return '';
+  return `Villanova lists Wisconsin (Dec 12, NET ${game.net}) as neutral, which puts it in Q${game.q}. BBallNET lists it as home, which puts it in Q${homeQuad} and matches the NCAA totals.`;
+}
+function checkCoverage(m) {
+  const rankTotal = TEAMS.reduce((n, t) => n + (m.rankMap.get(key(t)) ?? []).filter(v => v != null).length, 0);
+  if (rankTotal !== 66) m.issues.push(`${rankTotal}/66 external rankings loaded. Missing values stay blank.`);
+  if (!data.resumeDate) m.issues.push('The résumé is missing its through-games date.');
+  if (data.resumeDate && m.latestGame > data.resumeDate) m.issues.push('The game log includes results after the résumé cutoff.');
+  if (data.resumeDate && m.netDate) {
+    const days = (Date.parse(m.netDate) - Date.parse(data.resumeDate)) / 86400000;
+    if (days < 0 || days > 1) m.issues.push('Check the dates. The NCAA snapshot and résumé cover different reporting periods.');
+  }
+  CONFS.forEach((confName, i) => {
+    const count = m.stats.filter(r => r.conf === confName).length;
+    if (count !== EXPECT[i]) m.issues.push(`${display(confName)} has ${count}/${EXPECT[i]} team stat rows.`);
+  });
+  for (const name of TEAMS) {
+    const teamRow = m.netMap.get(key(name));
+    if (!teamRow) continue;
+    const played = m.completed.filter(g => key(g.team) === key(name) && g.date <= data.resumeDate && g.net != null);
+    if (recstr(recFor(played)) !== recstr(teamRow.overall) && games(teamRow.overall)) {
+      m.issues.push(`${name} overall record differs. Game log ${recstr(recFor(played))}, NCAA ${recstr(teamRow.overall)}.`);
+      continue;
+    }
+    if (!played.length || played.some(g => !g.q)) continue;
+    const differences = [];
+    teamRow.q.forEach((official, index) => {
+      const logged = recFor(played.filter(g => g.q === index + 1)) ?? [0, 0];
+      if (official && recstr(logged) !== recstr(official)) {
+        differences.push(`Q${index + 1} ${recstr(logged)} in the log vs. ${recstr(official)} in the NCAA table`);
+      }
+    });
+    if (differences.length) {
+      const detail = siteExplanation(played, teamRow.q) || 'Game rows use the listed site and current opponent NET.';
+      m.issues.push(`${name} · ${differences.join(', ')}. ${detail} Résumés use the NCAA table.`);
+    }
+  }
+  m.rankTotal = rankTotal;
+  return m;
+}
+function gameCount(list) {
+  return new Set(list.map(g => [g.date, ...[key(g.team), key(g.opp)].sort()].join('|'))).size;
+}
+function shortDate(value) {
+  return value ? new Date(value + 'T12:00:00').toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric'
+  }) : '—';
+}
+function programLink(name) {
+  const label = tname(name);
+  return {
+    html: `<button class="team-link" data-team="${esc(label)}" title="Open ${esc(label)} résumé">${esc(label)}</button>`,
+    sortValue: label
+  };
+}
+function progress(value) {
+  if (value == null) return '—';
+  return {
+    html: `<div class="winbar"><div class="track" aria-hidden="true"><div class="fill" style="width:${100 * value}%"></div></div><b>${pct(value)}</b></div>`,
+    sortValue: value
+  };
+}
+function movement(before, now) {
+  if (before == null || now == null) return '—';
+  const change = before - now;
+  const direction = change > 0 ? 'good' : change < 0 ? 'bad' : 'flat';
+  const arrow = change > 0 ? '↑ ' : change < 0 ? '↓ ' : '';
+  return {
+    html: `<span class="${direction}">${arrow}${Math.abs(change)}</span>`,
+    sortValue: change
+  };
+}
+function nonconferenceSplits(matches) {
+  const splits = [['vs. A4', matches.filter(g => CONFS.slice(1).includes(g.conf))], ['vs. AP Top 25', matches.filter(g => g.ap && g.ap <= 25)], ['Home', matches.filter(g => g.site.toLowerCase() === 'home')], ['Road', matches.filter(g => g.site.toLowerCase() === 'away')], ['Neutral', matches.filter(g => g.site.toLowerCase() === 'neutral')]];
+  const rows = splits.map(([label, g]) => {
+    const record = recFor(g);
+    return [label, recstr(record), pct(wp(record))];
+  });
+  return panel('Nonconference splits', 'AP ranking at tipoff', table(['Category', 'Record', 'Win %'], rows));
+}
+function quadrantSummary(teams) {
+  const rows = [0, 1, 2, 3].map(index => {
+    const r = allQ(teams, index);
+    const pctWon = wp(r);
+    const width = pctWon == null ? 0 : 100 * pctWon;
+    const losses = pctWon == null ? 0 : 100 - width;
+    return `<div class="quad"><b>Q${index + 1}</b>
+      <div class="track" aria-hidden="true"><i class="won" style="width:${width}%"></i><i class="lost" style="width:${losses}%"></i></div>
+      <strong>${recstr(r)}</strong><span>${pct(pctWon)}</span></div>`;
+  }).join('');
+  return `<section class="panel quads"><div class="panel-head"><div>
+    <h3>Quadrant records</h3><p class="sub">NCAA team records across all games</p></div></div>
+    ${rows}<div class="legend"><span><i class="swatch won"></i>Wins</span><span><i class="swatch lost"></i>Losses</span></div></section>`;
+}
+let scoreMode = 'Completed';
+function scoreStrip(m) {
+  const done = scoreMode === 'Completed';
+  const source = done ? m.completed : m.upcoming;
+  const day = done ? m.latestGame : source.map(g => g.date).sort()[0];
+  const matches = new Map();
+  for (const game of source.filter(g => g.date === day)) {
+    const match = [key(game.team), key(game.opp)].sort().join('|');
+    if (!matches.has(match) || game.site === 'Home') matches.set(match, game);
+  }
+  const list = [...matches.values()].map(g => {
+    const school = (name, points, win) => `<div class="duo ${done ? win ? 'winner' : 'loser' : ''}"><span>${esc(name)}</span><b>${done ? points : ''}</b></div>`;
+    const site = g.site === 'Away' ? 'Road' : g.site;
+    const tag = be(g.conf) ? 'BIG EAST' : g.q ? 'Q' + g.q : 'Nonconference';
+    const context = be(g.conf) && g.site !== 'Neutral' ? 'At ' + tname(g.site === 'Home' ? g.team : g.opp) : site;
+    const away = school(tname(g.opp), g.oppScore, g.result === 'L');
+    const team = school(tname(g.team), g.score, g.result === 'W');
+    return `<div class="match"><div class="sub">${esc(context)} · ${esc(tag)}</div>${be(g.conf) && g.site === 'Home' ? away + team : team + away}</div>`;
+  }).join('');
+  return `<section class="panel"><div class="panel-head"><div>
+    <h3>${done ? 'Latest results' : 'Next game day'}${day ? ' · ' + shortDate(day) : ''}</h3>
+    <p class="sub">${matches.size} ${matches.size === 1 ? 'game' : 'games'}${done ? ' · Final scores' : ''}</p></div>
+    <div id="panel-area"><div class="switch"><button class="${done ? 'selected' : ''}" data-score="Completed" aria-pressed="${done}">Results</button>
+    <button class="${done ? '' : 'selected'}" data-score="Upcoming" aria-pressed="${!done}">Up next</button></div>
+    <button id="allGames" class="link">Full schedule →</button></div></div>
+    <div id="scorelist">${list || empty('No games available.')}</div></section>`;
+}
+function overview(m) {
+  const nc = m.ncLog ?? m.ncNCAA;
+  const q1 = allQ(m.beRows, 0);
+  const q2 = allQ(m.beRows, 1);
+  const {
+    latest,
+    prior
+  } = weeklyNet(m.history);
+  const ranked = [...TEAMS].sort((a, b) => (m.netMap.get(key(a))?.net ?? 999) - (m.netMap.get(key(b))?.net ?? 999));
+  const rows = ranked.map(name => {
+    const n = m.netMap.get(key(name));
+    const noncon = recFor(m.ncGames.filter(g => key(g.team) === key(name))) ?? n?.nc;
+    return [programLink(name), rankCell(n?.net), movement(prior?.values[key(name)], latest?.values[key(name)]), recstr(n?.overall), recstr(noncon), progress(wp(noncon)), rankCell(n?.wabRank), recstr(n?.q[0]), recstr(n?.q[1])];
+  });
+  const top30 = countNet(m.beRows, 30);
+  const top75 = countNet(m.beRows, 75);
+  const summary = cards([['Non-conf. record', recstr(nc), nc ? games(nc) + ' games' : ''], ['Non-conf. win %', pct(wp(nc)), 'All programs'], ['NET top 30', m.beRows.length ? top30 : '—', m.beRows.length ? 'of ' + m.beRows.length + ' teams' : ''], ['NET top 75', m.beRows.length ? top75 : '—', m.beRows.length ? pct(top75 / m.beRows.length) + ' of the league' : ''], ['Q1 wins', q1?.[0] ?? '—', q1 ? games(q1) + ' opportunities' : ''], ['Q1 + Q2 games', q1 && q2 ? games(q1) + games(q2) : '—', 'Team entries']]);
+  const note = prior ? 'NET change from ' + shortDate(prior.date) + ' to ' + shortDate(latest.date) + ' · Select a team for its résumé.' : 'Weekly change requires consecutive Mondays. Select a team for its résumé.';
+  const profiles = panel('Team snapshot', note, table(['Team', 'NET', 'Weekly Δ', 'Overall', 'Non-conf.', 'NC win %', 'WAB rk', 'Q1', 'Q2'], rows));
+  return header('League overview', '') + summary + `<div class="overview-grid"><div class="profile">${profiles}</div>
+      <div class="stack">${nonconferenceSplits(m.ncGames)}${quadrantSummary(m.beRows)}</div></div>` + scoreStrip(m);
+}
+function resumes(m) {
+  const profiles = team === 'All teams' ? [...TEAMS] : [team];
+  function rankings(name) {
+    const row = m.netMap.get(key(name));
+    const inputs = m.rankMap.get(key(name)) ?? [];
+    return [row?.net, ...RANKS.map((label, index) => inputs[index] ?? (label === 'WAB' ? row?.wabRank : null))];
+  }
+  const order = ['NET', ...RANKS].indexOf(sortRank);
+  profiles.sort((a, b) => (rankings(a)[order] ?? 9999) - (rankings(b)[order] ?? 9999) || a.localeCompare(b));
+  const single = profiles.length === 1 ? m.netMap.get(key(team)) : null;
+  const rows = profiles.map(name => {
+    const row = m.netMap.get(key(name));
+    return [name, rankCell(row?.net), recstr(row?.overall), recstr(row?.league), recstr(row?.nc), recstr(row?.road), rankCell(row?.sos), rankCell(row?.ncsos), ...[0, 1, 2, 3].map(i => recstr(row?.q[i])), fmt(row?.wab, 2)];
+  });
+  const filters = `<label>Program ${selectMarkup('teamSelect', ['All teams', ...TEAMS], team)}</label>` + (profiles.length > 1 ? `<label>Order by ${selectMarkup('rankSort', ['NET', ...RANKS], sortRank)}</label>` : '');
+  const heading = header(single ? team + ' résumé' : 'Team résumés', '', filters);
+  const details = single ? cards([['NET', single.net, shortDate(m.netDate)], ['Overall', recstr(single.overall), 'Division I'], ['WAB', fmt(single.wab, 2), 'Wins above bubble'], ['WAB rank', single.wabRank ?? '—', 'National'], ['Q1 record', recstr(single.q[0]), 'Current NET'], ['Q2 record', recstr(single.q[1]), 'Current NET']]) : '';
+  const sheets = panel('NCAA team sheets', data.meta ? 'WAB through '+shortDate(data.meta.wab)+' · SOS through '+shortDate(data.meta.sos)+' · Conference records through '+shortDate(data.meta.split) : 'WAB is measured in wins.', table(['Team', 'NET', 'Overall', 'Conf.', 'NC', 'Road', 'SOS', 'NC SOS', 'Q1', 'Q2', 'Q3', 'Q4', 'WAB'], rows));
+  const comparison = panel('National rankings', data.meta ? 'NET as of '+shortDate(m.netDate)+' · Ratings through '+shortDate(data.meta.ranks)+' · WAB ranks through '+shortDate(data.meta.wabRank||data.meta.wab) : 'NET as of '+dateLabel(m.netDate)+' · Résumé through '+dateLabel(data.resumeDate), table(['Team', 'NET', ...RANKS], profiles.map(name => [name, ...rankings(name).map(rankCell)])) + '<div class="legend">Rank bands <span class="rank r1">1–30</span> <span class="rank r2">31–75</span> <span class="rank r3">76–160</span> <span class="rank r4">161+</span></div>');
+  if (!single) return heading + sheets + comparison;
+  const isTeam = g => key(g.team) === key(team);
+  const results = m.completed.filter(isTeam).sort((a, b) => b.date.localeCompare(a.date));
+  const next = m.upcoming.filter(isTeam).sort((a, b) => a.date.localeCompare(b.date));
+  return heading + details + sheets + comparison + panel('Upcoming games', 'Quadrants use current opponent NET.', scheduleTable(next, false)) + panel('Season results', 'Scores show ' + team + ' first. AP ranks reflect game day.', scheduleTable(results, true));
+}
+function schedule(m) {
+  const done = scheduleView === 'Completed';
+  const list = (done ? m.completed : m.upcoming).filter(g => (team === 'All teams' || key(g.team) === key(team)) && (kind === 'All games' || g.type === kind) && (quadFilter === 'All quadrants' || (g.q ? 'Q' + g.q : 'Unclassified') === quadFilter) && (!fromDate || g.date >= fromDate) && (!toDate || g.date <= toDate)).sort((a, b) => done ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+  const filters = `${selectMarkup('scheduleSelect', ['Upcoming', 'Completed'], scheduleView)}
+    ${selectMarkup('teamSelect', ['All teams', ...TEAMS], team)}
+    ${selectMarkup('kindSelect', ['All games', 'Non-Conference', 'Conference'], kind)}
+    ${selectMarkup('quadSelect', ['All quadrants', 'Q1', 'Q2', 'Q3', 'Q4', 'Unclassified'], quadFilter)}
+    <label>From <input type="date" id="fromDate" value="${esc(fromDate)}"></label>
+    <label>To <input type="date" id="toDate" value="${esc(toDate)}"></label>
+    <button id="resetDates">Reset dates</button>`;
+  const summary = cards([['Games', gameCount(list), list.length + ' team entries'], ...[1, 2, 3, 4].map(q => ['Q' + q, list.filter(g => g.q === q).length, 'Team entries']), done ? ['Record', recstr(recFor(list)), 'Team entries'] : ['Unclassified', list.filter(g => !g.q).length, 'Missing NET or site']]);
+  return header('Schedule & results', '') + `<div class="filters">${filters}</div>` + summary + panel(done ? 'Completed results' : 'Upcoming schedule', 'Each BIG EAST team has its own row. Current opponent NET and the logged site determine the quadrant.' + (done ? ' Scores show the listed team first. AP ranks reflect game day.' : ''), fromDate && toDate && fromDate > toDate ? empty('The start date is after the end date.') : scheduleTable(list, done));
+}
+const STATHEAD = ['PPG', 'Opp PPG', 'Margin', 'FG%', 'Opp FG%', '3P%', 'Opp 3P%', 'FT%', 'Reb margin', 'AST/G', 'TO/G', 'AST/TO', 'TO margin', 'BLK/G', 'STL/G'];
+function statCell(value, index) {
+  if (value == null) return '—';
+  const displayValue = index >= 3 && index <= 7 ? pct(value) : fmt(value, [9, 11, 12, 13, 14].includes(index) ? 2 : 1);
+  return {
+    html: displayValue,
+    sortValue: value
+  };
+}
+function statistics(m) {
+  const averages = statScope === 'Conference averages';
+  const programs = m.stats.filter(r => statScope === 'All five conferences' || r.conf === statScope).sort((a, b) => a.team.localeCompare(b.team));
+  const rows = averages ? CONFS.map((c, i) => {
+    const stats = m.stats.filter(r => r.conf === c);
+    return {
+      labels: [display(c), `${stats.length}/${EXPECT[i]}`],
+      values: STATHEAD.map((_, j) => avg(stats.map(r => r.vals[j])))
+    };
+  }) : programs.map(r => ({
+    labels: [r.team, display(r.conf), r.gp],
+    values: r.vals
+  }));
+  const headings = averages ? ['Conference', 'Teams'] : ['Team', 'Conference', 'GP'];
+  function group(start, stop) {
+    const fields = STATHEAD.slice(start, stop);
+    return table([...headings, ...fields], rows.map(r => [...r.labels, ...fields.map((_, j) => statCell(r.values[j + start], j + start))]), averages ? 0 : -1);
+  }
+  const dates = m.statDates.map(dateLabel).join(' · ') || 'Date unavailable';
+  return header('Team statistics', dates+(data.meta?.scope?' · '+data.meta.scope:''), selectMarkup('statSelect', ['Conference averages', 'All five conferences', ...CONFS], statScope)) + panel('Scoring & shooting', averages ? 'Each program counts equally. Averages exclude missing values.' : 'Per-game scoring and season shooting percentages.', group(0, 8)) + panel('Rebounding, ball control & defense', 'Per-game figures except for assist-to-turnover ratio.', group(8, 15));
+}
+function rateCell(ratio) {
+  return ratio == null ? '—' : {
+    html: pct(ratio),
+    sortValue: ratio
+  };
+}
+function perTeam(count, teams) {
+  if (count == null || !teams) return '—';
+  const value = count / teams;
+  return {
+    html: fmt(value, 2),
+    sortValue: value
+  };
+}
+function conferenceSummary(m, conference, index) {
+  const rows = m.nc.filter(row => row.conf === conference);
+  const count = rows.length;
+  const complete = count === EXPECT[index];
+  const [q1, q2, q3, q4] = [0, 1, 2, 3].map(i => allQ(rows, i));
+  const both = recsum([q1, q2]);
+  const total = games(recsum([both, q3, q4]));
+  const top30 = countNet(rows, 30);
+  const top75 = countNet(rows, 75);
+  const top160 = countNet(rows, 160);
+  const winningTeams = rows.filter(row => row.q[0]?.[0] > 0 || row.q[1]?.[0] > 0).length;
+  return {
+    name: display(conference),
+    coverage: count ? `${count}/${EXPECT[index]}` : '—',
+    members: complete ? count : null,
+    nonconference: recsum(rows.map(row => row.nc)),
+    road: recsum(rows.map(row => row.road)),
+    bands: count ? [top30, top75 - top30, top160 - top75, count - top160] : [null, null, null, null],
+    top75: count ? top75 : null,
+    topShare: complete ? top75 / count : null,
+    q1,
+    q2,
+    q3,
+    q4,
+    both,
+    scheduleSize: complete ? total : null,
+    winningTeams: complete && both && games(both) > 0 ? winningTeams : null
+  };
+}
+function resultRow(s) {
+  const reach = s.winningTeams == null ? '—' : {
+    html: `${s.winningTeams}/${s.members} · ${pct(s.winningTeams / s.members)}`,
+    sortValue: s.winningTeams / s.members
+  };
+  const outcomes = [s.q1, s.q2, s.both].flatMap(record => [recstr(record), rateCell(wp(record)), perTeam(record?.[0], s.members)]);
+  return [s.name, ...outcomes, reach];
+}
+function inventoryRow(s) {
+  const selected = [s.q1, s.q2, s.both].map(games);
+  const shares = selected.map(n => rateCell(s.scheduleSize && n != null ? n / s.scheduleSize : null));
+  return [s.name, ...selected, games(s.q3), games(s.q4), ...selected.map(n => perTeam(n, s.members)), ...shares];
+}
+function benchmarkRow(row) {
+  const combined = row.q1 != null && row.q2 != null ? row.q1 + row.q2 : null;
+  const size = combined != null && row.q3 != null && row.q4 != null ? combined + row.q3 + row.q4 : null;
+  return [display(row.conf), rateCell(row.nc), row.top75, row.q1, row.q2, perTeam(row.q1, row.teams), perTeam(row.q2, row.teams), perTeam(combined, row.teams), rateCell(size ? combined / size : null), row.bids];
+}
+function comparisons(m) {
+  const summaries = CONFS.map((c, i) => conferenceSummary(m, c, i));
+  const profiles = summaries.map(s => [s.name, s.coverage, rateCell(wp(s.nonconference)), ...s.bands, s.top75, rateCell(s.topShare)]);
+  const q1Means = summaries.map(s => s.members && s.q1 ? games(s.q1) / s.members : null);
+  const scale = Math.max(1, ...q1Means.filter(value => value != null));
+  const color = index => index === 0 ? '' : '#7e96ac';
+  const topBars = summaries.map((s, i) => bar(s.name, s.topShare, pct(s.topShare), 1, color(i))).join('');
+  const gameBars = summaries.map((s, i) => bar(s.name, q1Means[i], fmt(q1Means[i], 2), scale, color(i))).join('');
+  const roads = summaries.map(s => [s.name, recstr(s.road), rateCell(wp(s.road))]);
+  return header('Conference comparison', 'BIG EAST, ACC, Big 12, Big Ten and SEC'+(data.meta&&data.meta.split<data.resumeDate?' · Conference records through '+shortDate(data.meta.split):'')) + panel('Conference résumé profile', 'Per-team figures and shares require every team in the conference.', table(['Conference', 'Teams loaded', 'NC win %', 'NET 1–30', '31–75', '76–160', '161+', 'Top 75', 'Top-75 share'], profiles, 0)) + `<div class="grid">${panel('Top-75 share', 'Percentage of teams in the NET top 75.', topBars)}
+      ${panel('Q1 games per team', 'Q1 games divided by conference membership.', gameBars)}</div>` + panel('Q1 and Q2 results', 'Win % uses the combined team records. W/team counts wins per member. The last column counts programs with at least one Q1 or Q2 win.', table(['Conference', 'Q1 W–L', 'Q1 win %', 'Q1 W/team', 'Q2 W–L', 'Q2 win %', 'Q2 W/team', 'Q1+Q2 W–L', 'Q1+Q2 win %', 'Q1+Q2 W/team', 'Teams with a win'], summaries.map(resultRow), 0)) + panel('Quadrant game inventory', 'Share is the percentage of all Q1–Q4 games in each category. Conference games count once for each participating team.', table(['Conference', 'Q1', 'Q2', 'Q1+Q2', 'Q3', 'Q4', 'Q1/team', 'Q2/team', 'Q1+Q2/team', 'Q1 share', 'Q2 share', 'Q1+Q2 share'], summaries.map(inventoryRow), 0)) + panel('Road performance across conferences', 'NCAA road records for all Division I games.', table(['Conference', 'Road record', 'Road win %'], roads, 0));
+}
+function trends(m) {
+  const history = m.history;
+  const programs = team === 'All teams' ? [...TEAMS] : [team];
+  const {
+    latest,
+    prior,
+    previousDate,
+    nextDate
+  } = weeklyNet(history);
+  const first = history[0];
+  const colors = ['#167466', '#1261ab', '#bd2861', '#155055', '#818438', '#af6203', '#262c8c', '#0186a8', '#d41234', '#7a4b9d', '#535f69'];
+  const points = history.flatMap(row => programs.map(t => row.values[key(t)])).filter(n => n != null);
+  let chart = empty('The chart needs two Monday NET snapshots.');
+  if (history.length >= 2 && points.length) {
+    const top = 14,
+      bottom = 244,
+      left = 46,
+      right = 1060;
+    const maxRank = Math.ceil(Math.max(20, ...points) / 20) * 20;
+    const start = Date.parse(first.date);
+    const weeks = (Date.parse(latest.date) - start) / WEEK_MS;
+    const x = week => left + week * (right - left) / weeks;
+    const y = n => top + (n - 1) * (bottom - top) / (maxRank - 1);
+    const paths = [];
+    for (let tick of [1, ...Array.from({
+      length: 5
+    }, (_, i) => (i + 1) * maxRank / 5)]) {
+      paths.push(`<line x1="${left}" x2="${right}" y1="${y(tick)}" y2="${y(tick)}" stroke="#dae4ed"/>
+        <text x="34" y="${y(tick) + 4}" text-anchor="end">${tick}</text>`);
+    }
+    const stride = Math.ceil(weeks / 8);
+    for (let week = 0; week <= weeks; week++) {
+      if (week === weeks || week % stride === 0 && week + stride * .75 <= weeks) {
+        const label = shortDate(new Date(start + week * WEEK_MS).toISOString().slice(0, 10));
+        paths.push(`<text x="${x(week)}" y="270" text-anchor="middle">${label}</text>`);
+      }
+    }
+    const chips = [];
+    for (const name of programs) {
+      const color = colors[TEAMS.indexOf(name)];
+      let lastPoint = null;
+      history.forEach(row => {
+        const week = (Date.parse(row.date) - start) / WEEK_MS;
+        const net = row.values[key(name)];
+        if (!net) {
+          lastPoint = null;
+          return;
+        }
+        const height = y(net);
+        if (lastPoint?.week === week - 1) paths.push(`<line x1="${x(lastPoint.week)}" x2="${x(week)}" y1="${lastPoint.height}" y2="${height}" stroke="${color}" stroke-width="2.5"/>`);
+        paths.push(`<circle cx="${x(week)}" cy="${height}" r="4.4" fill="${color}" stroke="white"><title>${esc(name)} · ${dateLabel(row.date)} · NET ${net}</title></circle>`);
+        if (programs.length === 1 && history.length <= 12) paths.push(`<text x="${x(week)}" y="${Math.max(12, height - 10)}" text-anchor="middle">${net}</text>`);
+        lastPoint = {
+          week,
+          height
+        };
+      });
+      chips.push(`<button data-filter="${esc(name)}"><i class="swatch" style="background:${color}"></i>${esc(name)}</button>`);
+    }
+    chart = `<div class="graph"><svg viewBox="0 0 1106 284" role="img" class="chart" fill="#506881" font-size="12" aria-label="NET ranking by snapshot date. Smaller ranks are higher on the chart.">${paths.join('')}</svg></div>
+    <div class="chips">${programs.length === 1 ? '<button data-filter="All teams">Show all teams</button>' : chips.join('')}</div>`;
+  }
+  const movementRows = programs.map(name => {
+    const id = key(name);
+    const now = latest?.values[id];
+    const before = prior?.values[id];
+    const initial = first?.values[id];
+    return [programLink(name), rankCell(now), rankCell(before), movement(before, now), rankCell(initial), movement(initial, now)];
+  });
+  const depth = history.map(row => {
+    const values = TEAMS.map(t => row.values[key(t)]).filter(v => v != null);
+    const coverage = values.length === TEAMS.length;
+    return [dateLabel(row.date), values.length, ...[30, 50, 75, 100].map(limit => coverage ? values.filter(n => n <= limit).length : null)];
+  });
+  const next = nextDate ? ' · Next Monday snapshot ' + shortDate(nextDate) : '';
+  const comparison = latest ? 'Latest ' + shortDate(latest.date) + ' · Prior Monday ' + shortDate(previousDate) + (prior ? '' : ' unavailable') + ' · First snapshot ' + shortDate(first.date) : 'Waiting for Monday rankings';
+  return header('NET trends', 'Monday rankings' + next, selectMarkup('teamSelect', ['All teams', ...TEAMS], team)) + panel('Weekly NET', 'Higher on the chart means a better rank. Select a team to view its weekly ranks.', chart) + panel('Team movement', comparison, table(['Team', 'Latest NET', 'Prior Monday', 'Weekly Δ', 'First NET', 'Since first'], movementRows)) + panel('Conference depth', 'Counts require all 11 teams.', table(['Date', 'Teams ranked', 'Top 30', 'Top 50', 'Top 75', 'Top 100'], depth));
+}
+function bindView() {
+  const handlers = {
+    teamSelect: value => team = value,
+    rankSort: value => {
+      sortRank = value;
+      for (const id of sorting.keys()) if (id.startsWith('1|Team|NET|')) sorting.delete(id);
+    },
+    scheduleSelect: value => scheduleView = value,
+    kindSelect: value => kind = value,
+    quadSelect: value => quadFilter = value,
+    statSelect: value => statScope = value,
+    fromDate: value => fromDate = value,
+    toDate: value => toDate = value
+  };
+  for (const [id, change] of Object.entries(handlers)) {
+    const control = $(id);
+    if (control) control.onchange = () => {
+      change(control.value);
+      render();
+      $(id)?.focus({
+        preventScroll: true
+      });
+    };
+  }
+  if ($('resetDates')) $('resetDates').onclick = () => {
+    fromDate = '';
+    toDate = '';
+    render();
+  };
+  for (const button of $('view').querySelectorAll('[data-team]')) {
+    button.onclick = () => {
+      team = button.dataset.team;
+      section = 1;
+      render();
+      window.scrollTo(0, 0);
+    };
+  }
+  for (const button of $('view').querySelectorAll('[data-score]')) {
+    button.onclick = () => {
+      scoreMode = button.dataset.score;
+      render();
+      $('view').querySelector('[data-score][aria-pressed=true]').focus({
+        preventScroll: true
+      });
+    };
+  }
+  for (const button of $('view').querySelectorAll('[data-filter]')) {
+    button.onclick = () => {
+      team = button.dataset.filter;
+      render();
+    };
+  }
+  if ($('allGames')) $('allGames').onclick = () => {
+    team = 'All teams';
+    section = 3;
+    kind = 'All games';
+    quadFilter = 'All quadrants';
+    scheduleView = scoreMode;
+    fromDate = '';
+    toDate = '';
+    render();
+    window.scrollTo(0, 0);
+  };
+}
+function feedNote() {
+  const a=data.meta
+  if (!a) return ''
+  const last=a.checked ? new Date(a.checked).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET' : 'Awaiting first check'
+  const dates=Object.entries(a.stats).map(([c,d])=>display(c)+' '+shortDate(d)).join(' · ')
+  const checks=Object.entries(a.checks).filter(([,x])=>!x.ok).map(([k,x])=>esc(k)+' — '+esc(x.note))
+  return '<p><b>Last source check</b> '+esc(last)+' · Schedule checked '+shortDate(a.schedule)+'</p>'+
+    '<p>Through games of · Scores '+shortDate(a.scores)+' · NET '+shortDate(data.resumeDate)+' · Ratings '+shortDate(a.ranks)+' · WAB '+shortDate(a.wab)+' · SOS '+shortDate(a.sos)+' · Conference records '+shortDate(a.split)+'</p>'+
+    '<p>Team statistics · '+esc(dates)+'</p>'+
+    '<p>Schedules and AP poll · ESPN · NET, quadrants and WAB · NCAA · Ratings and SOS · Warren Nolan · Team statistics · '+esc(a.scope||'Date unavailable')+'</p>'+
+    (checks.length?'<p>Last verified data retained · '+checks.join(' · ')+'</p>':'')
+}
+function render() {
+  const m = checkCoverage(model());
+  $('season').textContent = 'Men’s basketball  /  ' + data.season.replace('-', '–');
+  const through = data.resumeDate && data.resumeDate >= m.latestGame && m.ncLog && m.ncNCAA && recstr(m.ncLog) === recstr(m.ncNCAA) && m.beRows.every(t => games(t.overall) === m.completed.filter(g => key(g.team) === key(t.name)).length) && m.netDate >= data.resumeDate ? data.resumeDate : '';
+  const meta=data.meta
+  const gameDate=meta?.scores || through
+  if(meta){
+    const waiting=Object.keys(meta.checks).filter(k=>!meta.checks[k].ok)
+    if(waiting.length) m.issues.push('Pending feeds · '+waiting.join(', ')+'. Review the dates before using these figures.')
+    if(meta.checked && $('seasonPicker').value !== 'data/seasons/'+data.season+'.json' && Date.now()-Date.parse(meta.checked)>36*3600000) m.issues.push('The last automatic check was over 36 hours ago. This copy may be out of date.')
+    if(meta.pending) m.issues.push(meta.pending)
+    if(meta.split<data.resumeDate || meta.ranks<data.resumeDate || meta.wab<data.resumeDate) m.issues.push('Some résumé fields are from an earlier date. See the source dates below.')
+  }
+  $('dates').innerHTML = `<strong>${gameDate ? 'Games through ' + dateLabel(gameDate) : 'Last result ' + dateLabel(m.latestGame)}</strong>NET as of ${dateLabel(m.netDate)}`;
+  $('audit').className = m.issues.length ? 'alert' : '';
+  $('audit-title').textContent = m.issues.length ? m.issues.length === 1 ? '1 data check' : m.issues.length + ' data checks' : 'Data checks';
+  if(meta?.checked) $('audit-title').textContent+='  ·  Checked '+new Date(meta.checked).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'
+  $('audit-body').innerHTML = `<p>${m.nc.length} NCAA teams · ${m.beRows.length}/11 BIG EAST teams · ${m.rankTotal}/66 external rankings · ${m.stats.length} team stat rows</p>
+    <p>${gameCount(m.completed)} completed games (${m.completed.length} team entries) · ${gameCount(m.upcoming)} upcoming games (${m.upcoming.length} team entries) · ${m.history.length} Monday NET snapshots</p>
+    ${feedNote()}
+    <p>Last result ${dateLabel(m.latestGame)} · Résumé through ${dateLabel(data.resumeDate)} · Stat dates ${m.statDates.map(dateLabel).join(', ') || '—'} · NET ${dateLabel(m.netDate)}</p>
+    ${m.issues.map(issue => '<p class="bad">' + esc(issue) + '</p>').join('')}`;
+  $('tabs').innerHTML = SECTIONS.map((name, i) => `<button class="${i === section ? 'active' : ''}" aria-current="${i === section ? 'page' : 'false'}" data-tab="${i}">${esc(name)}</button>`).join('');
+  for (const button of $('tabs').querySelectorAll('button')) {
+    button.onclick = () => {
+      section = Number(button.dataset.tab);
+      render();
+      $('tabs').querySelector('.active').scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest'
+      });
+    };
+  }
+  $('view').innerHTML = [overview, resumes, comparisons, schedule, trends, statistics][section](m);
+  $('foot').textContent = 'NET ' + dateLabel(m.netDate) + '  ·  Résumé through ' + dateLabel(data.resumeDate);
+  if(meta) $('foot').textContent='Games through '+shortDate(meta.scores)+' · NET '+shortDate(m.netDate)+' · Ratings through '+shortDate(meta.ranks)
+  bindSorting();
+  bindView();
+}
+let data;
+$('print').onclick = () => window.print();
+async function loadSeason(path){
+  const res=await fetch(path, {cache:'no-store'});
+  if(!res.ok)throw Error('Basketball data unavailable');
+  const next=await res.json();
+  if(!next.season||!Array.isArray(next.ncaa)||!next.meta)throw Error('Invalid data snapshot');
+  data=next;
+  section=0; team='All teams'; fromDate=''; toDate=''; sorting.clear();
+  EXPECT.splice(0,EXPECT.length,...CONFS.map((c,i)=>data.ncaa.filter(t=>t.conf===c).length||[11,18,16,18,16][i]));
+  render();
+  $('loading').hidden=true;
+}
+async function start(){
+  const picker=$('seasonPicker');
+  await loadSeason('data/current.json');
+  const list=await fetch('data/seasons/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+  const choices=[{season:data.season,path:'data/current.json'},...list.filter(x=>x.season!==data.season)];
+  for(const {season,path} of choices){const option=document.createElement('option');option.value=path;option.textContent=season;picker.append(option)}
+  picker.onchange=()=>loadSeason(picker.value).catch(e=>{$('loading').hidden=false;$('loading').textContent=e.message});
+}
+start().catch(e=>{$('loading').textContent=e.message+' — please try again later.'});
+</script>
+</body>
+</html>
